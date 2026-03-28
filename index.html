@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Pro — Team Capacity Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1c1c27;
+  --surface3: #22223a;
+  --border: #2a2a3d;
+  --accent: #c9a84c;
+  --green: #3dd68c;
+  --red: #e05c3a;
+  --blue: #60b0ff;
+  --purple: #a070f0;
+  --amber: #f0a030;
+  --teal: #40c0c0;
+  --pink: #e090a0;
+  --text: #e8e8f0;
+  --muted: #6a6a90;
+  --hint: #4a4a70;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; min-height: 100vh; }
+
+/* ── HEADER ─────────────────────────────────────────────── */
+header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+}
+.header-left { display: flex; align-items: baseline; gap: 12px; }
+header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; letter-spacing: 3px; color: var(--accent); }
+.header-sub { color: var(--muted); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.tab-nav { display: flex; gap: 4px; }
+.tab-btn {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 1px;
+  padding: 6px 16px; border-radius: 6px; cursor: pointer; transition: all 0.15s; text-transform: uppercase;
+}
+.tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tab-btn.active { background: var(--accent); border-color: var(--accent); color: #0a0a0f; font-weight: 600; }
+
+/* ── TABS ───────────────────────────────────────────────── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── SHARED COMPONENTS ──────────────────────────────────── */
+.sec-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.88rem;
+  letter-spacing: 2px; color: var(--accent); margin-bottom: 10px;
+}
+.hero {
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+  display: grid; grid-template-columns: 1fr auto; transition: border-color 0.4s;
+}
+.hero.ok   { border-color: rgba(61,214,140,0.4); }
+.hero.warn { border-color: rgba(224,92,58,0.4); }
+.hero.caution { border-color: rgba(240,160,48,0.4); }
+.hero-left { padding: 20px 24px; }
+.hero.ok     .hero-left { background: rgba(61,214,140,0.06); }
+.hero.warn   .hero-left { background: rgba(224,92,58,0.06); }
+.hero.caution .hero-left { background: rgba(240,160,48,0.06); }
+.hero-status { font-family: 'Bebas Neue', sans-serif; font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 4px; }
+.hero.ok   .hero-status { color: var(--green); }
+.hero.warn .hero-status { color: var(--red); }
+.hero.caution .hero-status { color: var(--amber); }
+.hero-sentence { font-size: 14px; line-height: 1.6; font-weight: 500; }
+.hl-g { color: var(--green); font-family: 'DM Mono', monospace; font-weight: 700; }
+.hl-r { color: var(--red);   font-family: 'DM Mono', monospace; font-weight: 700; }
+.hl-a { color: var(--amber); font-family: 'DM Mono', monospace; font-weight: 700; }
+.hero-right {
+  padding: 20px 28px; background: var(--surface);
+  border-left: 1px solid var(--border); display: flex; flex-direction: column;
+  justify-content: center; align-items: flex-end; min-width: 150px;
+}
+.hero-right-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 3px; }
+.hero-right-val { font-family: 'DM Mono', monospace; font-size: 2rem; font-weight: 500; }
+.hero.ok   .hero-right-val { color: var(--green); }
+.hero.warn .hero-right-val { color: var(--red); }
+.hero.caution .hero-right-val { color: var(--amber); }
+.hero-right-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* ── OVERVIEW TAB ───────────────────────────────────────── */
+.ov-wrap { padding: 22px 28px; display: flex; flex-direction: column; gap: 22px; }
+
+.sum-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.sum-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+}
+.sc-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.sc-val { font-family: 'DM Mono', monospace; font-size: 1.55rem; font-weight: 500; color: var(--accent); }
+.sc-sub { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+/* Department breakdown table */
+.dept-table {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+}
+.dt-head {
+  display: grid; grid-template-columns: 160px 1fr 80px 80px 90px 90px;
+  gap: 10px; padding: 9px 18px;
+  background: rgba(201,168,76,0.04); border-bottom: 1px solid var(--border);
+}
+.dth { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+.dt-row {
+  display: grid; grid-template-columns: 160px 1fr 80px 80px 90px 90px;
+  gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--border);
+  align-items: center; transition: background 0.1s;
+}
+.dt-row:last-child { border-bottom: none; }
+.dt-row:hover { background: rgba(255,255,255,0.02); }
+.dt-name { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; }
+.dept-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dt-bar-wrap { position: relative; height: 8px; }
+.dt-bar-bg { position: absolute; inset: 0; background: var(--surface2); border-radius: 4px; }
+.dt-bar-fill {
+  position: absolute; top: 0; left: 0; height: 100%;
+  border-radius: 4px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.dt-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); text-align: right; }
+.dt-util { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; text-align: right; }
+.dt-gap { font-family: 'DM Mono', monospace; font-size: 12px; text-align: right; }
+.dt-members { font-size: 10px; color: var(--muted); }
+
+/* Team person cards grid */
+.person-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.person-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: border-color 0.15s;
+}
+.person-card:hover { border-color: var(--accent); }
+.pc-badge {
+  display: inline-block; font-size: 9px; text-transform: uppercase;
+  letter-spacing: 1px; padding: 2px 9px; border-radius: 10px; margin-bottom: 8px;
+}
+.pc-name {
+  font-size: 13px; font-weight: 600; margin-bottom: 10px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pc-bar-bg { background: var(--surface2); border-radius: 3px; height: 5px; overflow: hidden; margin-bottom: 5px; }
+.pc-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+.pc-nums { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 10px; }
+.pc-activities { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.pc-act-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); padding: 1px 0; }
+
+/* ── TEAM BUILDER TAB ───────────────────────────────────── */
+.tb-layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 57px); }
+
+/* Left: member list panel */
+.ml-panel {
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 57px); position: sticky; top: 57px; overflow: hidden;
+}
+.ml-header { padding: 16px 16px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.ml-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.85rem;
+  letter-spacing: 2px; color: var(--accent); margin-bottom: 12px;
+}
+.global-settings { display: flex; flex-direction: column; gap: 7px; }
+.gs-row { display: flex; align-items: center; gap: 8px; }
+.gs-label { font-size: 11px; color: var(--muted); flex: 1; }
+.gs-input {
+  width: 60px; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 4px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 12px; padding: 4px 7px; outline: none; text-align: right;
+}
+.gs-input:focus { border-color: var(--accent); }
+.gs-suffix { font-size: 10px; color: var(--hint); width: 28px; }
+
+.ml-items { flex: 1; overflow-y: auto; padding: 8px; }
+.ml-item {
+  padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  transition: background 0.12s; margin-bottom: 3px; border: 1px solid transparent;
+}
+.ml-item:hover { background: var(--surface2); }
+.ml-item.selected { background: var(--surface2); border-color: var(--border); }
+.mli-name {
+  font-size: 13px; font-weight: 500; margin-bottom: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mli-meta { display: flex; justify-content: space-between; align-items: center; }
+.mli-dept { font-size: 10px; color: var(--muted); }
+.mli-util { font-family: 'DM Mono', monospace; font-size: 10px; }
+.mli-bar { height: 3px; border-radius: 2px; margin-top: 5px; background: var(--surface3); overflow: hidden; }
+.mli-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+.ml-footer { padding: 10px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.add-member-area { display: flex; gap: 6px; }
+.dept-pick {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 11px; padding: 7px 8px; outline: none;
+}
+.dept-pick:focus { border-color: var(--accent); }
+.add-btn {
+  background: var(--accent); border: none; color: #0a0a0f;
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.8rem; letter-spacing: 1px;
+  padding: 7px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+  transition: opacity 0.15s;
+}
+.add-btn:hover { opacity: 0.85; }
+
+/* Right: member detail panel */
+.md-panel { padding: 24px 28px; overflow-y: auto; }
+.md-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+}
+.md-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; letter-spacing: 2px; color: var(--accent); }
+.del-btn {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--red); font-family: 'DM Sans', sans-serif; font-size: 11px;
+  padding: 5px 12px; cursor: pointer; transition: all 0.15s;
+}
+.del-btn:hover { background: rgba(224,92,58,0.1); border-color: var(--red); }
+
+/* Config row */
+.config-row {
+  display: grid; grid-template-columns: 1fr 175px 95px 95px 95px;
+  gap: 12px; margin-bottom: 20px; align-items: end;
+}
+.cg { }
+.cg label {
+  display: block; font-size: 10px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+}
+.ci {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 13px; padding: 8px 10px; outline: none; transition: border-color 0.15s;
+}
+.ci:focus { border-color: var(--accent); }
+.cs {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; padding: 8px 10px; outline: none; cursor: pointer;
+}
+.cs:focus { border-color: var(--accent); }
+
+/* Activities table */
+.acts-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; margin-bottom: 16px;
+}
+.acts-head {
+  padding: 11px 16px; background: rgba(201,168,76,0.04);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.acts-box-title { font-family: 'Bebas Neue', sans-serif; font-size: 0.82rem; letter-spacing: 2px; color: var(--accent); }
+.tpl-btn {
+  background: none; border: 1px solid var(--border); border-radius: 5px;
+  color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 11px;
+  padding: 4px 11px; cursor: pointer; transition: all 0.15s;
+}
+.tpl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.at-head {
+  display: grid; grid-template-columns: 1fr 120px 110px 80px 30px;
+  gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border);
+}
+.ath { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+.ath:last-child { text-align: center; }
+
+.at-row {
+  display: grid; grid-template-columns: 1fr 120px 110px 80px 30px;
+  gap: 8px; padding: 6px 16px; border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.at-row:last-child { border-bottom: none; }
+.ai {
+  width: 100%; background: var(--surface2); border: 1px solid transparent;
+  border-radius: 4px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 12px; padding: 5px 8px; outline: none; transition: border-color 0.12s;
+}
+.ai:focus { border-color: var(--accent); background: var(--surface3); }
+.ai.text-ai { font-family: 'DM Sans', sans-serif; }
+.at-computed {
+  font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent);
+  text-align: right; padding-right: 4px;
+}
+.at-del {
+  background: none; border: none; color: var(--hint);
+  cursor: pointer; font-size: 14px; padding: 0; transition: color 0.12s;
+  text-align: center; line-height: 1;
+}
+.at-del:hover { color: var(--red); }
+.at-add-row { padding: 8px 16px; }
+.at-add-btn {
+  background: none; border: 1px dashed var(--hint); border-radius: 5px;
+  color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 11px;
+  padding: 5px 14px; cursor: pointer; transition: all 0.15s;
+}
+.at-add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Member stats footer */
+.mstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.ms {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 13px 15px;
+}
+.ms-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 4px; }
+.ms-val { font-family: 'DM Mono', monospace; font-size: 1.3rem; font-weight: 500; }
+.ms-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* Empty / no-selection states */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 55vh; gap: 12px; color: var(--muted); text-align: center;
+}
+.es-icon { font-size: 2.8rem; }
+.es-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 2px; color: var(--accent); }
+.es-text { font-size: 13px; max-width: 300px; line-height: 1.65; }
+
+/* ── STAFFING PLAN TAB ──────────────────────────────────── */
+.sp-wrap { padding: 22px 28px; display: flex; flex-direction: column; gap: 22px; }
+
+.dept-recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+.rec-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+}
+.rc-head {
+  padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.rc-dept-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.rc-badge {
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.68rem;
+  letter-spacing: 1.5px; padding: 3px 10px; border-radius: 10px;
+}
+.rc-body { padding: 14px 18px; }
+.rc-bar-row {
+  display: grid; grid-template-columns: 75px 1fr 58px;
+  gap: 10px; align-items: center; margin-bottom: 7px;
+}
+.rc-bar-lbl { font-size: 11px; color: var(--muted); }
+.rc-bar-track { background: var(--surface2); border-radius: 3px; height: 7px; overflow: hidden; }
+.rc-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+.rc-bar-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); text-align: right; }
+.rc-divider { border: none; border-top: 1px dashed var(--border); margin: 12px 0; }
+.rc-rec { font-size: 12px; line-height: 1.7; color: var(--text); }
+.rc-rec strong { font-family: 'DM Mono', monospace; font-size: 13px; }
+.rc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.rcm { background: var(--surface2); border-radius: 6px; padding: 8px 10px; text-align: center; }
+.rcm-val { font-family: 'DM Mono', monospace; font-size: 1.1rem; font-weight: 500; }
+.rcm-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+.rc-members-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.rc-member-chip {
+  font-size: 10px; padding: 2px 9px; border-radius: 10px;
+  border: 1px solid var(--border); color: var(--muted);
+}
+
+/* Business summary */
+.biz-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px 22px;
+}
+.biz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+.biz-item { text-align: center; }
+.bi-val { font-family: 'DM Mono', monospace; font-size: 1.9rem; font-weight: 500; }
+.bi-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.bi-sub { font-size: 10px; color: var(--hint); margin-top: 2px; }
+
+/* ── RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .sum-cards { grid-template-columns: repeat(2,1fr); }
+  .dt-head, .dt-row { grid-template-columns: 140px 1fr 70px 70px 80px; }
+  .dt-head .dth:last-child, .dt-row .dt-members { display: none; }
+  .config-row { grid-template-columns: 1fr 1fr 1fr; }
+  .config-row .cg:nth-child(4), .config-row .cg:nth-child(5) { grid-column: span 1; }
+  .mstats { grid-template-columns: repeat(2,1fr); }
+  .tb-layout { grid-template-columns: 240px 1fr; }
+}
+@media (max-width: 768px) {
+  .tb-layout { grid-template-columns: 1fr; }
+  .ml-panel { max-height: 240px; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+  .ml-items { flex-direction: row; display: flex; overflow-x: auto; overflow-y: hidden; padding: 8px; gap: 6px; }
+  .ml-item { min-width: 130px; flex-shrink: 0; }
+  .md-panel { padding: 16px; }
+  .config-row { grid-template-columns: 1fr 1fr; }
+  .at-head, .at-row { grid-template-columns: 1fr 90px 90px 65px 28px; }
+  .dept-recs { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  header { padding: 10px 16px; }
+  .header-sub { display: none; }
+  header h1 { font-size: 1.5rem; }
+  .tab-btn { padding: 5px 10px; font-size: 10px; }
+  .ov-wrap, .sp-wrap { padding: 14px; gap: 14px; }
+  .sum-cards { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { border-left: none; border-top: 1px solid var(--border); }
+  .person-grid { grid-template-columns: repeat(2,1fr); }
+  .dt-head, .dt-row { grid-template-columns: 120px 1fr 65px 65px; }
+  .dt-head .dth:nth-last-child(-n+2), .dt-row > *:nth-last-child(-n+2) { display: none; }
+  .config-row { grid-template-columns: 1fr; }
+  .mstats { grid-template-columns: repeat(2,1fr); }
+  .biz-grid { grid-template-columns: 1fr; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Meridian Pro</h1>
+    <span class="header-sub">Team Capacity Planner · Cosmic Mirage</span>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('overview',this)">📊 Overview</button>
+    <button class="tab-btn" onclick="switchTab('team',this)">👥 Team Builder</button>
+    <button class="tab-btn" onclick="switchTab('staffing',this)">🎯 Staffing Plan</button>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- OVERVIEW TAB                                            -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="ov-wrap">
+
+    <div id="bizHero" class="hero ok">
+      <div class="hero-left">
+        <div class="hero-status" id="bizStatus">BUSINESS HEALTH</div>
+        <div class="hero-sentence" id="bizSentence">Loading…</div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-right-label">Overall Utilisation</div>
+        <div class="hero-right-val" id="bizUtil">—</div>
+        <div class="hero-right-sub" id="bizUtilSub">of team capacity used</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">Business at a Glance</div>
+      <div class="sum-cards">
+        <div class="sum-card">
+          <div class="sc-lbl">Team Members</div>
+          <div class="sc-val" id="scTeam" style="color:var(--accent);">—</div>
+          <div class="sc-sub" id="scTeamSub">across — departments</div>
+        </div>
+        <div class="sum-card">
+          <div class="sc-lbl">Total Capacity</div>
+          <div class="sc-val" id="scCap" style="color:var(--blue);">—</div>
+          <div class="sc-sub">revenue hrs / month</div>
+        </div>
+        <div class="sum-card">
+          <div class="sc-lbl">Total Demand</div>
+          <div class="sc-val" id="scDemand" style="color:var(--accent);">—</div>
+          <div class="sc-sub">hrs required to deliver</div>
+        </div>
+        <div class="sum-card">
+          <div class="sc-lbl">Capacity Gap</div>
+          <div class="sc-val" id="scGap">—</div>
+          <div class="sc-sub" id="scGapSub">surplus / shortfall</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">Department Breakdown</div>
+      <div class="dept-table">
+        <div class="dt-head">
+          <div class="dth">Department</div>
+          <div class="dth">Capacity vs Demand</div>
+          <div class="dth" style="text-align:right;">Capacity</div>
+          <div class="dth" style="text-align:right;">Util %</div>
+          <div class="dth" style="text-align:right;">Gap</div>
+          <div class="dth">Members</div>
+        </div>
+        <div id="deptRows"><!-- rendered by JS --></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">Team Members</div>
+      <div class="person-grid" id="personGrid"><!-- rendered by JS --></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- TEAM BUILDER TAB                                        -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-team">
+  <div class="tb-layout">
+
+    <!-- Left: Member List -->
+    <div class="ml-panel">
+      <div class="ml-header">
+        <div class="ml-title">Your Team</div>
+        <div class="global-settings">
+          <div class="gs-row">
+            <span class="gs-label">Working days / month</span>
+            <input class="gs-input" type="number" id="gWorkDays" value="20" min="1" max="31" oninput="G.workDays=+this.value||20; recalcAndRefresh();">
+            <span class="gs-suffix">days</span>
+          </div>
+          <div class="gs-row">
+            <span class="gs-label">Standard hrs / day</span>
+            <input class="gs-input" type="number" id="gHrsDay" value="8" min="1" max="24" oninput="G.hrsDay=+this.value||8; recalcAndRefresh();">
+            <span class="gs-suffix">hrs</span>
+          </div>
+        </div>
+      </div>
+      <div class="ml-items" id="memberListItems"><!-- rendered --></div>
+      <div class="ml-footer">
+        <div class="add-member-area">
+          <select class="dept-pick" id="newMemberDept">
+            <option value="Sales">💼 Sales</option>
+            <option value="Delivery">🚚 Delivery</option>
+            <option value="Operations">⚙️ Operations</option>
+            <option value="Admin">📋 Admin</option>
+            <option value="Marketing">📣 Marketing</option>
+            <option value="Custom">⭐ Custom / Other</option>
+          </select>
+          <button class="add-btn" onclick="addMember()">＋ Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Member Detail -->
+    <div class="md-panel" id="memberDetail"><!-- rendered --></div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- STAFFING PLAN TAB                                       -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-staffing">
+  <div class="sp-wrap">
+
+    <div id="spHero" class="hero ok">
+      <div class="hero-left">
+        <div class="hero-status" id="spStatus">STAFFING ANALYSIS</div>
+        <div class="hero-sentence" id="spSentence">Loading…</div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-right-label">Departments at Risk</div>
+        <div class="hero-right-val" id="spRiskCount">—</div>
+        <div class="hero-right-sub">need attention</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">Department Staffing Recommendations</div>
+      <div class="dept-recs" id="deptRecs"><!-- rendered --></div>
+    </div>
+
+    <div>
+      <div class="sec-title">Business Summary</div>
+      <div class="biz-box">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px;">
+          Combined capacity, demand, and staffing health across all departments.
+        </div>
+        <div class="biz-grid" id="bizSummaryGrid"><!-- rendered --></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════════════
+
+const DEPT_META = {
+  'Sales':      { color: '#c9a84c', icon: '💼' },
+  'Delivery':   { color: '#60b0ff', icon: '🚚' },
+  'Operations': { color: '#3dd68c', icon: '⚙️' },
+  'Admin':      { color: '#a070f0', icon: '📋' },
+  'Marketing':  { color: '#e05c3a', icon: '📣' },
+  'Custom':     { color: '#40c0c0', icon: '⭐' },
+};
+const getDM = d => DEPT_META[d] || DEPT_META['Custom'];
+
+const TEMPLATES = {
+  'Sales': [
+    { name: 'Prospecting calls',   volume: 400, mins: 6  },
+    { name: 'Client meetings',     volume: 20,  mins: 45 },
+    { name: 'Follow-up calls',     volume: 60,  mins: 10 },
+    { name: 'Quote preparation',   volume: 12,  mins: 90 },
+    { name: 'CRM & admin',         volume: 20,  mins: 20 },
+  ],
+  'Delivery': [
+    { name: 'Deliveries',          volume: 80,  mins: 45 },
+    { name: 'Route planning',      volume: 20,  mins: 20 },
+    { name: 'Vehicle inspection',  volume: 20,  mins: 15 },
+    { name: 'Loading / packing',   volume: 80,  mins: 15 },
+    { name: 'Customer handover',   volume: 80,  mins: 10 },
+  ],
+  'Operations': [
+    { name: 'Order processing',    volume: 100, mins: 15 },
+    { name: 'Supplier calls',      volume: 20,  mins: 20 },
+    { name: 'Inventory check',     volume: 20,  mins: 30 },
+    { name: 'Team coordination',   volume: 20,  mins: 30 },
+    { name: 'Quality checks',      volume: 40,  mins: 10 },
+  ],
+  'Admin': [
+    { name: 'Invoicing',           volume: 40,  mins: 15 },
+    { name: 'Email management',    volume: 20,  mins: 30 },
+    { name: 'Filing & records',    volume: 20,  mins: 20 },
+    { name: 'Customer queries',    volume: 60,  mins: 10 },
+    { name: 'Report preparation',  volume: 4,   mins: 60 },
+  ],
+  'Marketing': [
+    { name: 'Content creation',    volume: 8,   mins: 120 },
+    { name: 'Social media posts',  volume: 20,  mins: 30  },
+    { name: 'Email campaigns',     volume: 4,   mins: 90  },
+    { name: 'Analytics review',    volume: 4,   mins: 45  },
+    { name: 'Design work',         volume: 8,   mins: 60  },
+  ],
+  'Custom': [
+    { name: 'Primary task',        volume: 20,  mins: 30 },
+    { name: 'Secondary task',      volume: 10,  mins: 45 },
+  ],
+};
+
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+
+let G = { workDays: 20, hrsDay: 8 };
+let team = [];
+let selectedId = null;
+let _ctr = 0;
+const uid = () => 'id' + (++_ctr) + Math.random().toString(36).substr(2,4);
+
+// ════════════════════════════════════════════════════════════
+// STATE MUTATIONS
+// ════════════════════════════════════════════════════════════
+
+function addMember() {
+  const dept = document.getElementById('newMemberDept').value;
+  const dm = getDM(dept);
+  const n = team.filter(m => m.department === dept).length + 1;
+  const defaultNames = {
+    Sales: 'Sales Rep', Delivery: 'Driver', Operations: 'Ops Specialist',
+    Admin: 'Administrator', Marketing: 'Marketing Exec', Custom: 'Team Member'
+  };
+  const m = {
+    id: uid(),
+    name: (defaultNames[dept] || 'Team Member') + ' ' + n,
+    department: dept,
+    hoursPerDay: G.hrsDay,
+    bufferPct: 15,
+    activities: (TEMPLATES[dept] || TEMPLATES['Custom']).map(t => ({
+      id: uid(), name: t.name, volume: t.volume, mins: t.mins
+    }))
+  };
+  team.push(m);
+  selectedId = m.id;
+  renderAll();
+  // Switch to team tab if not there
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn')[1].classList.add('active');
+  document.getElementById('tab-team').classList.add('active');
+}
+
+function removeMember(id) {
+  if (!confirm('Remove this team member?')) return;
+  team = team.filter(m => m.id !== id);
+  if (selectedId === id) selectedId = team.length ? team[team.length - 1].id : null;
+  renderAll();
+}
+
+function selectMember(id) {
+  selectedId = id;
+  renderMemberList();
+  renderMemberDetail();
+}
+
+function loadTemplate(memberId) {
+  const m = team.find(m => m.id === memberId);
+  if (!m) return;
+  if (!confirm(`Load ${m.department} template? This will replace current activities.`)) return;
+  m.activities = (TEMPLATES[m.department] || TEMPLATES['Custom']).map(t => ({
+    id: uid(), name: t.name, volume: t.volume, mins: t.mins
+  }));
+  renderAll();
+}
+
+function addActivity(memberId) {
+  const m = team.find(m => m.id === memberId);
+  if (!m) return;
+  m.activities.push({ id: uid(), name: 'New activity', volume: 20, mins: 30 });
+  renderAll();
+}
+
+function removeActivity(memberId, actId) {
+  const m = team.find(m => m.id === memberId);
+  if (!m) return;
+  m.activities = m.activities.filter(a => a.id !== actId);
+  renderAll();
+}
+
+// ════════════════════════════════════════════════════════════
+// CALCULATIONS
+// ════════════════════════════════════════════════════════════
+
+function calcMember(m) {
+  const gross    = m.hoursPerDay * G.workDays;
+  const bufHrs   = gross * (m.bufferPct / 100);
+  const capHrs   = gross - bufHrs;
+  const demHrs   = m.activities.reduce((s, a) => s + (a.volume * a.mins / 60), 0);
+  const utilPct  = capHrs > 0 ? demHrs / capHrs * 100 : 0;
+  const gapHrs   = capHrs - demHrs;
+  return { gross, bufHrs, capHrs, demHrs, utilPct, gapHrs };
+}
+
+function calcByDept() {
+  const map = {};
+  team.forEach(m => {
+    const d = m.department;
+    if (!map[d]) map[d] = { members: [], capHrs: 0, demHrs: 0 };
+    const s = calcMember(m);
+    map[d].members.push({ ...m, stats: s });
+    map[d].capHrs  += s.capHrs;
+    map[d].demHrs  += s.demHrs;
+  });
+  Object.values(map).forEach(dep => {
+    dep.utilPct = dep.capHrs > 0 ? dep.demHrs / dep.capHrs * 100 : 0;
+    dep.gapHrs  = dep.capHrs - dep.demHrs;
+  });
+  return map;
+}
+
+function calcBusiness() {
+  let cap = 0, dem = 0;
+  team.forEach(m => { const s = calcMember(m); cap += s.capHrs; dem += s.demHrs; });
+  const util = cap > 0 ? dem / cap * 100 : 0;
+  return { cap, dem, util, gap: cap - dem };
+}
+
+// ════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════
+
+const fmt  = (n, d=1) => n.toLocaleString('en-ZA', { minimumFractionDigits: 0, maximumFractionDigits: d });
+const fmtH = (h, d=1) => fmt(h, d) + 'h';
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+function utilColor(pct) {
+  if (pct < 60)  return 'var(--amber)';
+  if (pct <= 90) return 'var(--green)';
+  if (pct <= 105) return 'var(--amber)';
+  return 'var(--red)';
+}
+function utilClass(pct) {
+  if (pct > 105) return 'warn';
+  if (pct < 60 || pct > 90) return 'caution';
+  return 'ok';
+}
+function utilZone(pct) {
+  if (pct < 60)  return 'Under-utilised';
+  if (pct <= 90) return 'Healthy';
+  if (pct <= 105) return 'Near capacity';
+  return 'Over capacity';
+}
+function statusBadge(pct) {
+  if (pct < 60)  return 'UNDER-UTILISED';
+  if (pct <= 90) return 'OPTIMAL';
+  if (pct <= 105) return 'AT CAPACITY';
+  return 'UNDERSTAFFED';
+}
+function badgeColors(pct) {
+  if (pct < 60 || (pct > 90 && pct <= 105)) {
+    return 'background:rgba(240,160,48,0.14);color:var(--amber);';
+  }
+  if (pct <= 90) return 'background:rgba(61,214,140,0.14);color:var(--green);';
+  return 'background:rgba(224,92,58,0.14);color:var(--red);';
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER: OVERVIEW
+// ════════════════════════════════════════════════════════════
+
+function renderOverview() {
+  if (!team.length) {
+    document.getElementById('bizHero').className = 'hero caution';
+    document.getElementById('bizStatus').textContent = 'NO TEAM CONFIGURED';
+    document.getElementById('bizSentence').innerHTML = 'Add your first team member in the <strong>Team Builder</strong> tab to see your business capacity plan.';
+    document.getElementById('bizUtil').textContent = '—';
+    document.getElementById('scTeam').textContent = '0';
+    document.getElementById('scTeamSub').textContent = 'no departments';
+    ['scCap','scDemand'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('scGap').textContent = '—';
+    document.getElementById('deptRows').innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">No team data yet</div>';
+    document.getElementById('personGrid').innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px;">No team members added</div>';
+    return;
+  }
+
+  const biz  = calcBusiness();
+  const deps = calcByDept();
+
+  // Hero
+  const bizHero = document.getElementById('bizHero');
+  bizHero.className = 'hero ' + utilClass(biz.util);
+  document.getElementById('bizStatus').textContent = biz.util > 105 ? 'UNDERSTAFFED' : biz.util < 60 ? 'OVER-RESOURCED' : biz.util <= 90 ? 'ON TRACK' : 'AT CAPACITY';
+  const gSign = biz.gap >= 0 ? '+' : '';
+  const depts = Object.keys(deps);
+  const atRisk = depts.filter(d => deps[d].utilPct > 105 || deps[d].utilPct < 60).length;
+
+  document.getElementById('bizSentence').innerHTML = biz.util <= 90 && biz.util >= 60
+    ? `<span class="hl-g">${team.length} team members</span> across <span class="hl-g">${depts.length} departments</span>. Total utilisation is <span class="hl-g">${fmt(biz.util,0)}%</span> — your business is running at a healthy capacity. ${atRisk ? `<span class="hl-a">${atRisk} department${atRisk>1?'s':''} need attention.</span>` : ''}`
+    : biz.util > 105
+    ? `<span class="hl-r">${team.length} team members</span> are collectively over-capacity at <span class="hl-r">${fmt(biz.util,0)}%</span> utilisation. Your team is being asked to deliver more than they have hours for. <span class="hl-r">${atRisk} department${atRisk!==1?'s':''} at risk.</span>`
+    : `<span class="hl-a">${team.length} team members</span> are operating at <span class="hl-a">${fmt(biz.util,0)}%</span> utilisation. Your team has spare capacity — consider growing your target or reviewing headcount.`;
+
+  document.getElementById('bizUtil').textContent = fmt(biz.util, 0) + '%';
+  document.getElementById('bizUtil').style.color = utilColor(biz.util);
+
+  // Summary cards
+  document.getElementById('scTeam').textContent = team.length;
+  document.getElementById('scTeamSub').textContent = `across ${depts.length} department${depts.length !== 1 ? 's' : ''}`;
+  document.getElementById('scCap').textContent = fmtH(biz.cap);
+  document.getElementById('scDemand').textContent = fmtH(biz.dem);
+  const gapEl = document.getElementById('scGap');
+  gapEl.textContent = gSign + fmtH(Math.abs(biz.gap));
+  gapEl.style.color = biz.gap >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('scGapSub').textContent = biz.gap >= 0 ? 'surplus capacity' : 'shortfall';
+
+  // Dept rows
+  const maxCap = Math.max(...Object.values(deps).map(d => d.capHrs), 0.1);
+  let deptHTML = '';
+  depts.forEach(deptName => {
+    const d = deps[deptName];
+    const dm = getDM(deptName);
+    const capPct = clamp(d.capHrs / maxCap * 100, 0, 100);
+    const demPct = clamp(d.demHrs / d.capHrs * 100, 0, 100);
+    const uc = utilColor(d.utilPct);
+    const gS = d.gapHrs >= 0 ? '+' : '';
+    const memberNames = d.members.map(m => m.name).join(', ');
+    deptHTML += `
+      <div class="dt-row">
+        <div class="dt-name">
+          <div class="dept-dot" style="background:${dm.color};"></div>
+          ${dm.icon} ${deptName}
+        </div>
+        <div class="dt-bar-wrap">
+          <div class="dt-bar-bg"></div>
+          <div class="dt-bar-fill" style="width:${demPct}%;background:${dm.color};opacity:0.7;"></div>
+        </div>
+        <div class="dt-num">${fmtH(d.capHrs)}</div>
+        <div class="dt-util" style="color:${uc};">${fmt(d.utilPct,0)}%</div>
+        <div class="dt-gap" style="color:${d.gapHrs>=0?'var(--green)':'var(--red)'};">${gS}${fmtH(Math.abs(d.gapHrs))}</div>
+        <div class="dt-members">${d.members.length} person${d.members.length!==1?'s':''}</div>
+      </div>`;
+  });
+  document.getElementById('deptRows').innerHTML = deptHTML || '<div style="padding:16px;text-align:center;color:var(--muted);font-size:12px;">No departments</div>';
+
+  // Person cards
+  let pgHTML = '';
+  team.forEach(m => {
+    const s = calcMember(m);
+    const dm = getDM(m.department);
+    const uc = utilColor(s.utilPct);
+    const barW = clamp(s.utilPct, 0, 100);
+    const topActs = m.activities.slice(0, 3).map(a => {
+      const hrs = a.volume * a.mins / 60;
+      return `<div class="pc-act-row"><span>${a.name}</span><span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);">${fmtH(hrs,1)}</span></div>`;
+    }).join('');
+    pgHTML += `
+      <div class="person-card" onclick="selectMember('${m.id}');switchTab('team',document.querySelectorAll('.tab-btn')[1]);">
+        <div class="pc-badge" style="background:${dm.color}22;color:${dm.color};">${dm.icon} ${m.department}</div>
+        <div class="pc-name">${m.name}</div>
+        <div class="pc-bar-bg"><div class="pc-bar-fill" style="width:${barW}%;background:${uc};"></div></div>
+        <div class="pc-nums">
+          <span style="color:${uc};">${fmt(s.utilPct,0)}% util</span>
+          <span style="color:var(--muted);">${fmtH(s.capHrs)} cap</span>
+        </div>
+        ${topActs ? `<div class="pc-activities">${topActs}</div>` : ''}
+      </div>`;
+  });
+  document.getElementById('personGrid').innerHTML = pgHTML || '<div style="color:var(--muted);font-size:12px;">No team members</div>';
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER: TEAM BUILDER
+// ════════════════════════════════════════════════════════════
+
+function renderMemberList() {
+  const list = document.getElementById('memberListItems');
+  if (!team.length) {
+    list.innerHTML = `<div style="color:var(--muted);font-size:11px;padding:10px;text-align:center;line-height:1.6;">
+      No team members yet.<br>Add someone below.
+    </div>`;
+    return;
+  }
+  list.innerHTML = team.map(m => {
+    const s = calcMember(m);
+    const dm = getDM(m.department);
+    const uc = utilColor(s.utilPct);
+    const barW = clamp(s.utilPct, 0, 100);
+    return `
+      <div class="ml-item${selectedId === m.id ? ' selected' : ''}" onclick="selectMember('${m.id}')">
+        <div class="mli-name">${m.name}</div>
+        <div class="mli-meta">
+          <span class="mli-dept" style="color:${dm.color};">${dm.icon} ${m.department}</span>
+          <span class="mli-util" style="color:${uc};">${fmt(s.utilPct,0)}%</span>
+        </div>
+        <div class="mli-bar"><div class="mli-bar-fill" style="width:${barW}%;background:${uc};"></div></div>
+      </div>`;
+  }).join('');
+}
+
+function renderMemberDetail() {
+  const panel = document.getElementById('memberDetail');
+  const m = team.find(m => m.id === selectedId);
+
+  if (!m) {
+    panel.innerHTML = `<div class="empty-state">
+      <div class="es-icon">👤</div>
+      <div class="es-title">Select a Team Member</div>
+      <div class="es-text">Choose someone from the list, or add a new team member using the controls on the left.</div>
+    </div>`;
+    return;
+  }
+
+  const s = calcMember(m);
+  const dm = getDM(m.department);
+
+  const deptOptions = Object.keys(DEPT_META).map(d =>
+    `<option value="${d}"${m.department===d?' selected':''}>${DEPT_META[d].icon} ${d}</option>`
+  ).join('');
+
+  const actRows = m.activities.map(a => {
+    const hrs = a.volume * a.mins / 60;
+    return `
+      <div class="at-row">
+        <input class="ai text-ai" type="text" value="${a.name}"
+          data-mid="${m.id}" data-aid="${a.id}" data-f="name"
+          oninput="updateActivity(this)">
+        <input class="ai" type="number" value="${a.volume}" min="0"
+          data-mid="${m.id}" data-aid="${a.id}" data-f="volume"
+          oninput="updateActivity(this)">
+        <input class="ai" type="number" value="${a.mins}" min="1"
+          data-mid="${m.id}" data-aid="${a.id}" data-f="mins"
+          oninput="updateActivity(this)">
+        <div class="at-computed" data-hrs-cell="${a.id}">${fmtH(hrs, 1)}</div>
+        <button class="at-del" onclick="removeActivity('${m.id}','${a.id}')" title="Remove">✕</button>
+      </div>`;
+  }).join('');
+
+  const uc = utilColor(s.utilPct);
+  const gSign = s.gapHrs >= 0 ? '+' : '';
+
+  panel.innerHTML = `
+    <div class="md-header">
+      <div class="md-title" style="color:${dm.color};">${dm.icon} ${m.name}</div>
+      <button class="del-btn" onclick="removeMember('${m.id}')">✕ Remove</button>
+    </div>
+
+    <div class="config-row">
+      <div class="cg">
+        <label>Full Name</label>
+        <input class="ci" type="text" value="${m.name}"
+          data-mid="${m.id}" data-mf="name" oninput="updateMember(this)">
+      </div>
+      <div class="cg">
+        <label>Department / Role</label>
+        <select class="cs" data-mid="${m.id}" data-mf="department" onchange="updateMember(this)">
+          ${deptOptions}
+        </select>
+      </div>
+      <div class="cg">
+        <label>Hours / Day</label>
+        <input class="ci" type="number" value="${m.hoursPerDay}" min="1" max="24"
+          data-mid="${m.id}" data-mf="hoursPerDay" oninput="updateMember(this)">
+      </div>
+      <div class="cg">
+        <label>Buffer %</label>
+        <input class="ci" type="number" value="${m.bufferPct}" min="0" max="60"
+          data-mid="${m.id}" data-mf="bufferPct" oninput="updateMember(this)">
+      </div>
+      <div class="cg">
+        <label>Work Days</label>
+        <input class="ci" type="number" value="${G.workDays}" disabled style="opacity:0.5;" title="Set globally on the left">
+      </div>
+    </div>
+
+    <div class="acts-box">
+      <div class="acts-head">
+        <div class="acts-box-title">Activities &amp; Workload</div>
+        <button class="tpl-btn" onclick="loadTemplate('${m.id}')">↺ Load ${m.department} Template</button>
+      </div>
+      <div class="at-head">
+        <div class="ath">Activity Name</div>
+        <div class="ath">Monthly Volume</div>
+        <div class="ath">Min / Unit</div>
+        <div class="ath" style="text-align:right;">Hrs / Month</div>
+        <div class="ath"></div>
+      </div>
+      ${actRows}
+      <div class="at-add-row">
+        <button class="at-add-btn" onclick="addActivity('${m.id}')">＋ Add Activity</button>
+      </div>
+    </div>
+
+    <div class="mstats">
+      <div class="ms">
+        <div class="ms-lbl">Gross Capacity</div>
+        <div class="ms-val" style="color:var(--blue);">${fmtH(s.gross)}</div>
+        <div class="ms-sub">${m.hoursPerDay}h × ${G.workDays} days</div>
+      </div>
+      <div class="ms">
+        <div class="ms-lbl">Net Capacity</div>
+        <div class="ms-val" style="color:var(--blue);">${fmtH(s.capHrs)}</div>
+        <div class="ms-sub">after ${m.bufferPct}% overhead buffer</div>
+      </div>
+      <div class="ms">
+        <div class="ms-lbl">Total Demand</div>
+        <div class="ms-val" style="color:var(--accent);">${fmtH(s.demHrs)}</div>
+        <div class="ms-sub">hrs required this month</div>
+      </div>
+      <div class="ms">
+        <div class="ms-lbl">Utilisation</div>
+        <div class="ms-val" style="color:${uc};">${fmt(s.utilPct,0)}%</div>
+        <div class="ms-sub" style="color:${uc};">${gSign}${fmtH(Math.abs(s.gapHrs))} ${s.gapHrs>=0?'spare':'over'}</div>
+      </div>
+    </div>`;
+}
+
+function renderTeamBuilder() {
+  if (!team.length && !selectedId) {
+    document.getElementById('memberListItems').innerHTML = `
+      <div style="color:var(--muted);font-size:11px;padding:10px;text-align:center;line-height:1.6;">
+        No team members yet.<br>Add someone below.
+      </div>`;
+    document.getElementById('memberDetail').innerHTML = `
+      <div class="empty-state">
+        <div class="es-icon">👥</div>
+        <div class="es-title">Build Your Team</div>
+        <div class="es-text">Select a department and click <strong>+ Add</strong> to create your first team member. Configure each person's name, role, working hours, and activities.</div>
+      </div>`;
+    return;
+  }
+  renderMemberList();
+  renderMemberDetail();
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER: STAFFING PLAN
+// ════════════════════════════════════════════════════════════
+
+function renderStaffingPlan() {
+  if (!team.length) {
+    document.getElementById('spHero').className = 'hero caution';
+    document.getElementById('spStatus').textContent = 'NO DATA';
+    document.getElementById('spSentence').textContent = 'Add team members in the Team Builder to generate a staffing plan.';
+    document.getElementById('spRiskCount').textContent = '0';
+    document.getElementById('deptRecs').innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px;">No data — add team members first.</div>';
+    document.getElementById('bizSummaryGrid').innerHTML = '';
+    return;
+  }
+
+  const deps = calcByDept();
+  const biz  = calcBusiness();
+  const deptNames = Object.keys(deps);
+  const atRisk = deptNames.filter(d => deps[d].utilPct > 105 || deps[d].utilPct < 60).length;
+
+  // Hero
+  const spHero = document.getElementById('spHero');
+  const sp = biz.util > 105 ? 'warn' : atRisk > 0 ? 'caution' : 'ok';
+  spHero.className = 'hero ' + sp;
+  document.getElementById('spStatus').textContent = sp === 'ok' ? 'STAFFING OPTIMAL' : sp === 'warn' ? 'ACTION REQUIRED' : 'REVIEW NEEDED';
+  document.getElementById('spRiskCount').textContent = atRisk;
+  document.getElementById('spRiskCount').style.color = atRisk === 0 ? 'var(--green)' : atRisk <= 1 ? 'var(--amber)' : 'var(--red)';
+
+  if (sp === 'ok') {
+    document.getElementById('spSentence').innerHTML = `All <span class="hl-g">${deptNames.length} departments</span> are running at healthy utilisation. Your team of <span class="hl-g">${team.length} people</span> is well-sized for current targets. No immediate hiring action required.`;
+  } else if (atRisk > 0) {
+    document.getElementById('spSentence').innerHTML = `<span class="hl-a">${atRisk} department${atRisk!==1?'s':''}</span> require staffing attention — either over-capacity or severely under-utilised. Review each department's recommendation below to take action.`;
+  }
+
+  // Department rec cards
+  let recHTML = '';
+  deptNames.forEach(deptName => {
+    const d = deps[deptName];
+    const dm = getDM(deptName);
+    const uc = utilColor(d.utilPct);
+    const badge = statusBadge(d.utilPct);
+    const bc = badgeColors(d.utilPct);
+    const maxBar = Math.max(d.capHrs, d.demHrs, 0.1);
+    const capBar = clamp(d.capHrs / maxBar * 100, 0, 100);
+    const demBar = clamp(d.demHrs / maxBar * 100, 0, 100);
+    const gSign = d.gapHrs >= 0 ? '+' : '';
+
+    // FTE analysis
+    const avgCapPerPerson = d.members.length > 0 ? d.capHrs / d.members.length : 0;
+    const fteNeeded = avgCapPerPerson > 0 ? d.demHrs / avgCapPerPerson : d.members.length;
+    const fteDelta = d.members.length - fteNeeded;
+    const fteSign = fteDelta >= 0 ? '+' : '';
+
+    // Recommendation text
+    let recText = '';
+    if (d.utilPct < 60) {
+      recText = `This department is running at <strong>${fmt(d.utilPct,0)}%</strong> — well below optimal. Your ${d.members.length} ${d.members.length===1?'person':'people'} have the capacity for <strong>${fmtH(d.gapHrs)}</strong> more work. Consider increasing output targets, expanding scope of responsibilities, or reviewing whether all headcount is needed at current volumes.`;
+    } else if (d.utilPct <= 90) {
+      recText = `Staffing is well-calibrated at <strong>${fmt(d.utilPct,0)}%</strong> utilisation — in the healthy zone. ${d.members.length} ${d.members.length===1?'person':'people'} with <strong>${fmtH(d.gapHrs)}</strong> of buffer capacity. Continue monitoring as targets grow. Hiring would be premature at this stage.`;
+    } else if (d.utilPct <= 105) {
+      recText = `At <strong>${fmt(d.utilPct,0)}%</strong> utilisation, this team is running lean. Technically deliverable, but there is limited buffer for the unexpected. Monitor closely. A part-time resource or redistributing tasks from other teams would reduce burnout risk.`;
+    } else {
+      const shortfall = Math.ceil(fteNeeded) - d.members.length;
+      recText = `<strong>Urgent:</strong> at <strong>${fmt(d.utilPct,0)}%</strong> utilisation, this department is ${fmt(d.demHrs - d.capHrs,1)}h over its available capacity. Current targets require the equivalent of <strong>${fmt(fteNeeded,1)} people</strong> but you have ${d.members.length}. Add at least <strong>${shortfall} person${shortfall!==1?'s':''}</strong> or reduce the workload assigned to this team.`;
+    }
+
+    const memberChips = d.members.map(m => `<div class="rc-member-chip">${m.name}</div>`).join('');
+
+    recHTML += `
+      <div class="rec-card">
+        <div class="rc-head" style="background:${dm.color}10;">
+          <div class="rc-dept-name">
+            <div class="dept-dot" style="background:${dm.color};width:10px;height:10px;"></div>
+            ${dm.icon} ${deptName}
+            <span style="color:var(--muted);font-size:11px;font-weight:400;">(${d.members.length} ${d.members.length===1?'person':'people'})</span>
+          </div>
+          <div class="rc-badge" style="${bc}">${badge}</div>
+        </div>
+        <div class="rc-body">
+          <div class="rc-bar-row">
+            <div class="rc-bar-lbl">Capacity</div>
+            <div class="rc-bar-track"><div class="rc-bar-fill" style="width:${capBar}%;background:var(--blue);"></div></div>
+            <div class="rc-bar-val" style="color:var(--blue);">${fmtH(d.capHrs)}</div>
+          </div>
+          <div class="rc-bar-row">
+            <div class="rc-bar-lbl">Demand</div>
+            <div class="rc-bar-track"><div class="rc-bar-fill" style="width:${demBar}%;background:${dm.color};"></div></div>
+            <div class="rc-bar-val" style="color:${dm.color};">${fmtH(d.demHrs)}</div>
+          </div>
+          <hr class="rc-divider">
+          <div class="rc-metrics">
+            <div class="rcm">
+              <div class="rcm-val" style="color:${uc};">${fmt(d.utilPct,0)}%</div>
+              <div class="rcm-lbl">Utilisation</div>
+            </div>
+            <div class="rcm">
+              <div class="rcm-val" style="color:${d.gapHrs>=0?'var(--green)':'var(--red)'};">${gSign}${fmtH(Math.abs(d.gapHrs))}</div>
+              <div class="rcm-lbl">${d.gapHrs>=0?'Surplus':'Shortfall'}</div>
+            </div>
+            <div class="rcm">
+              <div class="rcm-val" style="color:${uc};">${fteSign}${fmt(Math.abs(fteDelta),1)}</div>
+              <div class="rcm-lbl">FTE ${fteDelta>=0?'Surplus':'Gap'}</div>
+            </div>
+          </div>
+          <div class="rc-rec">${recText}</div>
+          <div class="rc-members-row">${memberChips}</div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('deptRecs').innerHTML = recHTML;
+
+  // Business summary grid
+  const overUtil   = deptNames.filter(d => deps[d].utilPct > 105).length;
+  const underUtil  = deptNames.filter(d => deps[d].utilPct < 60).length;
+  const optUtil    = deptNames.filter(d => deps[d].utilPct >= 60 && deps[d].utilPct <= 90).length;
+  document.getElementById('bizSummaryGrid').innerHTML = `
+    <div class="biz-item">
+      <div class="bi-val" style="color:var(--blue);">${fmtH(biz.cap)}</div>
+      <div class="bi-lbl">Total capacity</div>
+      <div class="bi-sub">${team.length} people · ${G.workDays} days/month</div>
+    </div>
+    <div class="biz-item">
+      <div class="bi-val" style="color:${utilColor(biz.util)};">${fmt(biz.util,0)}%</div>
+      <div class="bi-lbl">Overall utilisation</div>
+      <div class="bi-sub">${utilZone(biz.util)}</div>
+    </div>
+    <div class="biz-item">
+      <div class="bi-val" style="color:${biz.gap>=0?'var(--green)':'var(--red)'};">${biz.gap>=0?'+':''}${fmtH(Math.abs(biz.gap))}</div>
+      <div class="bi-lbl">${biz.gap>=0?'Capacity surplus':'Capacity shortfall'}</div>
+      <div class="bi-sub">${overUtil} dept${overUtil!==1?'s':''} over · ${underUtil} under · ${optUtil} optimal</div>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// MEMBER / ACTIVITY UPDATE HANDLERS (preserve focus)
+// ════════════════════════════════════════════════════════════
+
+function updateActivity(input) {
+  const { mid, aid, f } = input.dataset;
+  const m = team.find(m => m.id === mid);
+  const a = m && m.activities.find(a => a.id === aid);
+  if (!a) return;
+  if (f === 'name') a.name = input.value;
+  else a[f] = parseFloat(input.value) || 0;
+
+  // Update just the hrs/month cell for this activity
+  const cell = document.querySelector(`[data-hrs-cell="${aid}"]`);
+  if (cell) cell.textContent = fmtH(a.volume * a.mins / 60, 1);
+
+  // Update member stats footer without full re-render
+  refreshMemberStats(mid);
+  // Update the left panel utilisation
+  renderMemberList();
+  // Update overview and staffing silently
+  renderOverview();
+  renderStaffingPlan();
+}
+
+function updateMember(input) {
+  const { mid, mf } = input.dataset;
+  const m = team.find(m => m.id === mid);
+  if (!m) return;
+  if (mf === 'name') m.name = input.value;
+  else if (mf === 'department') {
+    m.department = input.value;
+    // Re-render detail to update dept color + template button
+    renderMemberDetail();
+  } else if (mf === 'hoursPerDay') m.hoursPerDay = parseFloat(input.value) || 8;
+  else if (mf === 'bufferPct') m.bufferPct = parseFloat(input.value) || 15;
+
+  refreshMemberStats(mid);
+  renderMemberList();
+  renderOverview();
+  renderStaffingPlan();
+}
+
+function refreshMemberStats(memberId) {
+  const m = team.find(m => m.id === memberId);
+  if (!m) return;
+  const s = calcMember(m);
+  const uc = utilColor(s.utilPct);
+  const gSign = s.gapHrs >= 0 ? '+' : '';
+
+  // Target the four stat boxes in the member detail panel
+  const stats = document.querySelectorAll('.mstats .ms');
+  if (stats.length === 4) {
+    stats[0].querySelector('.ms-val').textContent = fmtH(s.gross);
+    stats[0].querySelector('.ms-sub').textContent = `${m.hoursPerDay}h × ${G.workDays} days`;
+    stats[1].querySelector('.ms-val').textContent = fmtH(s.capHrs);
+    stats[1].querySelector('.ms-sub').textContent = `after ${m.bufferPct}% overhead buffer`;
+    stats[2].querySelector('.ms-val').textContent = fmtH(s.demHrs);
+    const utilEl = stats[3].querySelector('.ms-val');
+    const utilSub = stats[3].querySelector('.ms-sub');
+    utilEl.textContent = fmt(s.utilPct, 0) + '%';
+    utilEl.style.color = uc;
+    utilSub.textContent = `${gSign}${fmtH(Math.abs(s.gapHrs))} ${s.gapHrs>=0?'spare':'over'}`;
+    utilSub.style.color = uc;
+  }
+}
+
+function recalcAndRefresh() {
+  renderOverview();
+  renderMemberList();
+  refreshMemberStats(selectedId);
+  renderStaffingPlan();
+}
+
+// ════════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════════
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════════
+// FULL RENDER
+// ════════════════════════════════════════════════════════════
+
+function renderAll() {
+  renderOverview();
+  renderTeamBuilder();
+  renderStaffingPlan();
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT — seed with 2 default members to show the concept
+// ════════════════════════════════════════════════════════════
+
+(function init() {
+  // Sales Rep
+  const s1 = { id: uid(), name: 'Sales Rep 1', department: 'Sales', hoursPerDay: 8, bufferPct: 15,
+    activities: TEMPLATES['Sales'].map(t => ({ id: uid(), name: t.name, volume: t.volume, mins: t.mins })) };
+  // Delivery Driver
+  const s2 = { id: uid(), name: 'Delivery Driver 1', department: 'Delivery', hoursPerDay: 8, bufferPct: 10,
+    activities: TEMPLATES['Delivery'].map(t => ({ id: uid(), name: t.name, volume: t.volume, mins: t.mins })) };
+  team.push(s1, s2);
+  selectedId = s1.id;
+  renderAll();
+})();
+</script>
+</body>
+</html>
